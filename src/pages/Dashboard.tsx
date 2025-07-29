@@ -87,6 +87,25 @@ export const Dashboard = () => {
     value: count
   }));
 
+  // Compute tasks by priority from recentTasks and activeTasksList
+  const allTasks = [...(data.recentTasks || []), ...(data.activeTasksList || [])];
+  const priorityCounts = allTasks.reduce((acc, task) => {
+    const key = (task.priority || 'Unknown').toUpperCase();
+    acc[key] = (acc[key] || 0) + 1;
+    return acc;
+  }, {} as Record<string, number>);
+  const tasksByPriorityData = Object.entries(priorityCounts).map(([priority, count]) => ({
+    priority,
+    count,
+  }));
+  const PRIORITY_COLORS: Record<string, string> = {
+    CRITICAL: '#EF4444',
+    HIGH: '#F59E0B',
+    MEDIUM: '#3B82F6',
+    LOW: '#10B981',
+    UNKNOWN: '#6B7280',
+  };
+
   const COLORS = [
     '#3B82F6', '#10B981', '#F59E0B', '#EF4444', '#8B5CF6', 
     '#06B6D4', '#84CC16', '#F97316', '#EC4899', '#6B7280'
@@ -275,34 +294,33 @@ export const Dashboard = () => {
                 </CardContent>
               </Card>
 
-              {/* Tasks by Type */}
-              <Card className="professional-card">
+              {/* Priority Bar Chart */}
+              <Card className="professional-card professional-hover">
                 <CardHeader>
-                  <CardTitle className="flex items-center gap-2 text-professional-navy">
-                    <Zap className="h-5 w-5 text-professional-cyan" />
-                    Tasks by Type
-                  </CardTitle>
+                  <CardTitle>Tasks by Priority</CardTitle>
                 </CardHeader>
-                <CardContent>
+                <CardContent className="p-6">
                   <ResponsiveContainer width="100%" height={300}>
-                    <PieChart>
-                      <Pie
-                        data={tasksByTypeData}
-                        cx="50%"
-                        cy="50%"
-                        labelLine={false}
-                        label={({ name, percent }) => `${name}: ${(percent * 100).toFixed(0)}%`}
-                        outerRadius={80}
-                        fill="#8884d8"
-                        dataKey="value"
-                      >
-                        {tasksByTypeData.map((entry, index) => (
-                          <Cell key={`cell-${index}`} fill={COLORS[index % COLORS.length]} />
-                        ))}
-                      </Pie>
+                    <BarChart data={tasksByPriorityData} margin={{ top: 16, right: 24, left: 0, bottom: 0 }}>
+                      <CartesianGrid strokeDasharray="3 3" />
+                      <XAxis dataKey="priority" tick={{ fontWeight: 600, fontSize: 14 }} />
+                      <YAxis allowDecimals={false} />
                       <Tooltip />
-                    </PieChart>
+                      <Bar dataKey="count">
+                        {tasksByPriorityData.map((entry, idx) => (
+                          <Cell key={`cell-${idx}`} fill={PRIORITY_COLORS[entry.priority] || '#6B7280'} />
+                        ))}
+                      </Bar>
+                    </BarChart>
                   </ResponsiveContainer>
+                  <div className="flex gap-4 mt-4">
+                    {Object.entries(PRIORITY_COLORS).map(([priority, color]) => (
+                      <div key={priority} className="flex items-center gap-2">
+                        <span className="inline-block w-4 h-4 rounded" style={{ background: color }}></span>
+                        <span className="text-sm font-medium">{priority.charAt(0) + priority.slice(1).toLowerCase()}</span>
+                      </div>
+                    ))}
+                  </div>
                 </CardContent>
               </Card>
             </div>

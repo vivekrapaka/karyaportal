@@ -1,4 +1,4 @@
-import { useState, useMemo } from "react";
+import { useState, useMemo, useRef } from "react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Badge } from "@/components/ui/badge";
@@ -107,8 +107,28 @@ export const Tasks = () => {
     isLoading: tasksLoading,
     error: tasksError,
   } = useTasksData();
-  const { data: teammatesData, isLoading: teammatesLoading } =
-    useTeammatesData();
+  // Remove automatic teammates fetch
+  // const { data: teammatesData, isLoading: teammatesLoading } = useTeammatesData();
+  const [teammatesData, setTeammatesData] = useState(null);
+  const [teammatesLoading, setTeammatesLoading] = useState(false);
+  const teammatesFetchedRef = useRef(false);
+
+  // Function to fetch teammates on demand
+  const fetchTeammatesOnDemand = async () => {
+    if (teammatesFetchedRef.current) return;
+    setTeammatesLoading(true);
+    try {
+      const mod = await import("@/hooks/useTeammatesData");
+      const { fetchTeammatesData } = mod;
+      const data = await fetchTeammatesData();
+      setTeammatesData(data);
+      teammatesFetchedRef.current = true;
+    } catch (e) {
+      setTeammatesData(null);
+    } finally {
+      setTeammatesLoading(false);
+    }
+  };
 
   const [searchTerm, setSearchTerm] = useState("");
   const [statusFilter, setStatusFilter] = useState("all");
@@ -226,8 +246,10 @@ export const Tasks = () => {
     });
   }, [filteredTasks]);
 
-  const handleTaskClick = (task: any) => {
+  // When opening TaskDetailsDialog, fetch teammates if not already fetched
+  const handleTaskClick = async (task: any) => {
     if (canEditTask(task)) {
+      if (!teammatesFetchedRef.current) await fetchTeammatesOnDemand();
       setSelectedTask(task);
       setIsDetailsDialogOpen(true);
     }
@@ -238,7 +260,7 @@ export const Tasks = () => {
     console.log("Task updated:", updatedTask);
   };
 
-  if (tasksLoading || teammatesLoading) {
+  if (tasksLoading) {
     return (
       <div className="flex items-center justify-center h-64">
         <div className="text-center space-y-4">
@@ -421,6 +443,10 @@ export const Tasks = () => {
               ) {
                 highlightClass = "ring-2 ring-green-500/50 bg-green-50/30"; // Highlight for assigned tester
               }
+            }
+            // Add completed task highlight (takes precedence)
+            if (task.status === "COMPLETED") {
+              highlightClass = "border-2 border-green-400 bg-green-50/70 shadow-green-200";
             }
 
             return (
