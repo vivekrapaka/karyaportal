@@ -186,6 +186,13 @@ export const Tasks = () => {
   return isDevAssigned || isTesterAssigned;
 };
 
+  // Map teammates to include functionalGroup for TaskDetailsDialog compatibility
+  const teammatesForDialog = useMemo(() => {
+    return (teammatesData?.teammates || []).map(t => ({
+      ...t,
+      functionalGroup: t.functionalGroup || t.role || '',
+    }));
+  }, [teammatesData]);
 
   // Filter and search tasks
   const filteredTasks = useMemo(() => {
@@ -206,6 +213,18 @@ export const Tasks = () => {
       return matchesSearch && matchesStatus && matchesPriority && matchesType;
     });
   }, [tasksData?.tasks, searchTerm, statusFilter, priorityFilter, typeFilter]);
+
+  // Sort tasks: assigned to me first, then by task number
+  const sortedTasks = useMemo(() => {
+    return [...filteredTasks].sort((a, b) => {
+      const aAssigned = isTaskAssignedToCurrentUser(a);
+      const bAssigned = isTaskAssignedToCurrentUser(b);
+      if (aAssigned && !bAssigned) return -1;
+      if (!aAssigned && bAssigned) return 1;
+      // Both assigned or both not assigned: sort by taskNumber (assuming string, natural sort)
+      return a.taskNumber.localeCompare(b.taskNumber, undefined, { numeric: true, sensitivity: 'base' });
+    });
+  }, [filteredTasks]);
 
   const handleTaskClick = (task: any) => {
     if (canEditTask(task)) {
@@ -359,7 +378,7 @@ export const Tasks = () => {
 
       {/* Tasks Grid */}
       <div className="grid gap-4">
-        {filteredTasks.length === 0 ? (
+        {sortedTasks.length === 0 ? (
           <Card className="professional-card">
             <CardContent className="p-12 text-center">
               <FileText className="h-12 w-12 text-professional-slate-dark mx-auto mb-4" />
@@ -384,7 +403,7 @@ export const Tasks = () => {
             </CardContent>
           </Card>
         ) : (
-          filteredTasks.map((task) => {
+          sortedTasks.map((task) => {
             const isAssignedToUser = isTaskAssignedToCurrentUser(task);
             const canEdit = canEditTask(task);
 
@@ -573,7 +592,7 @@ export const Tasks = () => {
         onClose={() => setIsDetailsDialogOpen(false)}
         task={selectedTask}
         onSave={handleTaskSave}
-        teammates={teammatesData?.teammates || []}
+        teammates={teammatesForDialog}
       />
     </div>
   );

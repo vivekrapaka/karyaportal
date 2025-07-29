@@ -50,5 +50,14 @@ apiClient.interceptors.response.use(
   }
 );
 
+// Notification API
+export const fetchUnreadCount = () => apiClient.get('/api/notifications/unread-count').then(res => res.data.unreadCount);
+export const fetchNotifications = () =>
+  apiClient.get('/api/notifications').then(res =>
+    res.data.map(n => ({ ...n, isRead: n.read }))
+  );
+export const markNotificationAsRead = (id) => apiClient.post(`/api/notifications/${id}/read`);
+export const markAllNotificationsAsRead = () => apiClient.post('/api/notifications/read-all');
+
 export default apiClient;
 
