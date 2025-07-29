@@ -1,5 +1,5 @@
 import React, { createContext, useContext, useState, useCallback, useEffect, useRef } from 'react';
-import { fetchUnreadCount, fetchNotifications } from '../services/apiClient';
+//import { fetchUnreadCount, fetchNotifications } from '../services/apiClient';
 import { useAuth } from './AuthContext';
 
 const NotificationContext = createContext(null);
