@@ -17,6 +17,7 @@ import ResetPassword from "./pages/ResetPassword";
 import NotFound from "./pages/NotFound";
 import ProjectManagement from "./pages/admin/ProjectManagement";
 import UserManagement from "./pages/admin/UserManagement";
+import { NotificationProvider } from './contexts/NotificationContext';
 
 const queryClient = new QueryClient();
 
@@ -26,56 +27,58 @@ function App() {
       <TooltipProvider>
         <Toaster />
         <Sonner />
-        <Router>
-          <Routes>
-            <Route path="/login" element={<Login />} />
-            <Route path="/forgot-password" element={<ForgotPassword />} />
-            <Route path="/reset-password" element={<ResetPassword />} />
-            <Route path="/" element={
-              <ProtectedRoute>
-                <Layout>
-                  <Dashboard />
-                </Layout>
-              </ProtectedRoute>
-            } />
-            <Route path="/tasks" element={
-              <ProtectedRoute>
-                <Layout>
-                  <Tasks />
-                </Layout>
-              </ProtectedRoute>
-            } />
-            <Route path="/teammates" element={
-              <ProtectedRoute>
-                <Layout>
-                  <Teammates />
-                </Layout>
-              </ProtectedRoute>
-            } />
-            <Route path="/reports" element={
-              <ProtectedRoute>
-                <Layout>
-                  <Reports />
-                </Layout>
-              </ProtectedRoute>
-            } />
-            <Route path="/admin/projects" element={
-              <AdminRoute>
-                <Layout>
-                  <ProjectManagement />
-                </Layout>
-              </AdminRoute>
-            } />
-            <Route path="/admin/users" element={
-              <AdminRoute>
-                <Layout>
-                  <UserManagement />
-                </Layout>
-              </AdminRoute>
-            } />
-            <Route path="*" element={<NotFound />} />
-          </Routes>
-        </Router>
+        <NotificationProvider>
+          <Router>
+            <Routes>
+              <Route path="/login" element={<Login />} />
+              <Route path="/forgot-password" element={<ForgotPassword />} />
+              <Route path="/reset-password" element={<ResetPassword />} />
+              <Route path="/" element={
+                <ProtectedRoute>
+                  <Layout>
+                    <Dashboard />
+                  </Layout>
+                </ProtectedRoute>
+              } />
+              <Route path="/tasks" element={
+                <ProtectedRoute>
+                  <Layout>
+                    <Tasks />
+                  </Layout>
+                </ProtectedRoute>
+              } />
+              <Route path="/teammates" element={
+                <ProtectedRoute>
+                  <Layout>
+                    <Teammates />
+                  </Layout>
+                </ProtectedRoute>
+              } />
+              <Route path="/reports" element={
+                <ProtectedRoute>
+                  <Layout>
+                    <Reports />
+                  </Layout>
+                </ProtectedRoute>
+              } />
+              <Route path="/admin/projects" element={
+                <AdminRoute>
+                  <Layout>
+                    <ProjectManagement />
+                  </Layout>
+                </AdminRoute>
+              } />
+              <Route path="/admin/users" element={
+                <AdminRoute>
+                  <Layout>
+                    <UserManagement />
+                  </Layout>
+                </AdminRoute>
+              } />
+              <Route path="*" element={<NotFound />} />
+            </Routes>
+          </Router>
+        </NotificationProvider>
       </TooltipProvider>
     </QueryClientProvider>
   );

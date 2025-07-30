@@ -6,6 +6,8 @@ import { cn } from "@/lib/utils";
 import { useAuth } from "@/contexts/AuthContext";
 import karyaLogo from "@/assets/karya_logo.png";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger, DropdownMenuSeparator } from "@/components/ui/dropdown-menu";
+import { NotificationBell } from './NotificationBell';
+import { NotificationPanel } from './NotificationPanel';
 
 export const Navigation = () => {
   const location = useLocation();
@@ -98,7 +100,11 @@ export const Navigation = () => {
                 );
               })}
             </div>
-
+            {/* Notification Bell */}
+            <div className="relative">
+              <NotificationBell />
+              <NotificationPanel />
+            </div>
             {/* User Menu */}
             <DropdownMenu>
               <DropdownMenuTrigger asChild>
@@ -128,6 +134,12 @@ export const Navigation = () => {
 
           {/* Mobile Menu Button */}
           <div className="md:hidden flex items-center space-x-2">
+            {/* Notification Bell for mobile */}
+            <div className="relative">
+              <NotificationBell />
+              <NotificationPanel />
+            </div>
+            {/* User Menu */}
             <DropdownMenu>
               <DropdownMenuTrigger asChild>
                 <Button variant="ghost" size="sm">

@@ -1,4 +1,4 @@
-import { useState, useMemo } from "react";
+import { useState, useMemo, useRef } from "react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Badge } from "@/components/ui/badge";
@@ -107,8 +107,28 @@ export const Tasks = () => {
     isLoading: tasksLoading,
     error: tasksError,
   } = useTasksData();
-  const { data: teammatesData, isLoading: teammatesLoading } =
-    useTeammatesData();
+  // Remove automatic teammates fetch
+  // const { data: teammatesData, isLoading: teammatesLoading } = useTeammatesData();
+  const [teammatesData, setTeammatesData] = useState(null);
+  const [teammatesLoading, setTeammatesLoading] = useState(false);
+  const teammatesFetchedRef = useRef(false);
+
+  // Function to fetch teammates on demand
+  const fetchTeammatesOnDemand = async () => {
+    if (teammatesFetchedRef.current) return;
+    setTeammatesLoading(true);
+    try {
+      const mod = await import("@/hooks/useTeammatesData");
+      const { fetchTeammatesData } = mod;
+      const data = await fetchTeammatesData();
+      setTeammatesData(data);
+      teammatesFetchedRef.current = true;
+    } catch (e) {
+      setTeammatesData(null);
+    } finally {
+      setTeammatesLoading(false);
+    }
+  };
 
   const [searchTerm, setSearchTerm] = useState("");
   const [statusFilter, setStatusFilter] = useState("all");
@@ -186,6 +206,13 @@ export const Tasks = () => {
   return isDevAssigned || isTesterAssigned;
 };
 
+  // Map teammates to include functionalGroup for TaskDetailsDialog compatibility
+  const teammatesForDialog = useMemo(() => {
+    return (teammatesData?.teammates || []).map(t => ({
+      ...t,
+      functionalGroup: t.functionalGroup || t.role || '',
+    }));
+  }, [teammatesData]);
 
   // Filter and search tasks
   const filteredTasks = useMemo(() => {
@@ -207,8 +234,22 @@ export const Tasks = () => {
     });
   }, [tasksData?.tasks, searchTerm, statusFilter, priorityFilter, typeFilter]);
 
-  const handleTaskClick = (task: any) => {
+  // Sort tasks: assigned to me first, then by task number
+  const sortedTasks = useMemo(() => {
+    return [...filteredTasks].sort((a, b) => {
+      const aAssigned = isTaskAssignedToCurrentUser(a);
+      const bAssigned = isTaskAssignedToCurrentUser(b);
+      if (aAssigned && !bAssigned) return -1;
+      if (!aAssigned && bAssigned) return 1;
+      // Both assigned or both not assigned: sort by taskNumber (assuming string, natural sort)
+      return a.taskNumber.localeCompare(b.taskNumber, undefined, { numeric: true, sensitivity: 'base' });
+    });
+  }, [filteredTasks]);
+
+  // When opening TaskDetailsDialog, fetch teammates if not already fetched
+  const handleTaskClick = async (task: any) => {
     if (canEditTask(task)) {
+      if (!teammatesFetchedRef.current) await fetchTeammatesOnDemand();
       setSelectedTask(task);
       setIsDetailsDialogOpen(true);
     }
@@ -219,7 +260,7 @@ export const Tasks = () => {
     console.log("Task updated:", updatedTask);
   };
 
-  if (tasksLoading || teammatesLoading) {
+  if (tasksLoading) {
     return (
       <div className="flex items-center justify-center h-64">
         <div className="text-center space-y-4">
@@ -359,7 +400,7 @@ export const Tasks = () => {
 
       {/* Tasks Grid */}
       <div className="grid gap-4">
-        {filteredTasks.length === 0 ? (
+        {sortedTasks.length === 0 ? (
           <Card className="professional-card">
             <CardContent className="p-12 text-center">
               <FileText className="h-12 w-12 text-professional-slate-dark mx-auto mb-4" />
@@ -384,7 +425,7 @@ export const Tasks = () => {
             </CardContent>
           </Card>
         ) : (
-          filteredTasks.map((task) => {
+          sortedTasks.map((task) => {
             const isAssignedToUser = isTaskAssignedToCurrentUser(task);
             const canEdit = canEditTask(task);
 
@@ -402,6 +443,10 @@ export const Tasks = () => {
               ) {
                 highlightClass = "ring-2 ring-green-500/50 bg-green-50/30"; // Highlight for assigned tester
               }
+            }
+            // Add completed task highlight (takes precedence)
+            if (task.status === "COMPLETED") {
+              highlightClass = "border-2 border-green-400 bg-green-50/70 shadow-green-200";
             }
 
             return (
@@ -573,7 +618,7 @@ export const Tasks = () => {
         onClose={() => setIsDetailsDialogOpen(false)}
         task={selectedTask}
         onSave={handleTaskSave}
-        teammates={teammatesData?.teammates || []}
+        teammates={teammatesForDialog}
       />
     </div>
   );

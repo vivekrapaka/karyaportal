@@ -48,9 +48,6 @@ export const TaskDetailsDialog = ({ isOpen, onClose, task, onSave, teammates }: 
   const { user } = useAuth();
   const [activeTab, setActiveTab] = useState("details");
 
-  // Enhanced permission check - managers and leads can view history
-  const canViewHistory = user?.functionalGroup && ["ADMIN", "MANAGER", "DEV_MANAGER", "TEST_MANAGER", "DEV_LEAD", "TEST_LEAD", "BUSINESS_ANALYST"].includes(user.functionalGroup);
-
   useEffect(() => {
     if (isOpen) {
       setActiveTab("details");
@@ -69,9 +66,7 @@ export const TaskDetailsDialog = ({ isOpen, onClose, task, onSave, teammates }: 
         <Tabs value={activeTab} onValueChange={setActiveTab} className="w-full">
           <TabsList className="grid w-full grid-cols-3 bg-professional-blue/10">
             <TabsTrigger value="details" className="data-[state=active]:bg-professional-blue data-[state=active]:text-white">Details</TabsTrigger>
-            {canViewHistory && (
-              <TabsTrigger value="history" className="data-[state=active]:bg-professional-blue data-[state=active]:text-white">History & Comments</TabsTrigger>
-            )}
+            <TabsTrigger value="history" className="data-[state=active]:bg-professional-blue data-[state=active]:text-white">History & Comments</TabsTrigger>
             <TabsTrigger value="worklogs" className="data-[state=active]:bg-professional-blue data-[state=active]:text-white">Work Logs</TabsTrigger>
           </TabsList>
           
@@ -84,15 +79,11 @@ export const TaskDetailsDialog = ({ isOpen, onClose, task, onSave, teammates }: 
             />
           </TabsContent>
           
-          {canViewHistory && (
-            <TabsContent value="history" className="mt-4">
-              {/* Only render TaskHistoryTab when the tab is active to prevent unnecessary API calls */}
-              {activeTab === "history" && <TaskHistoryTab taskId={task.id} />}
-            </TabsContent>
-          )}
+          <TabsContent value="history" className="mt-4">
+            {activeTab === "history" && <TaskHistoryTab taskId={task.id} />}
+          </TabsContent>
           
           <TabsContent value="worklogs" className="mt-4">
-            {/* Only render TaskWorkLogsTab when the tab is active to prevent unnecessary API calls */}
             {activeTab === "worklogs" && <TaskWorkLogsTab taskId={task.id} />}
           </TabsContent>
         </Tabs>
