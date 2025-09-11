@@ -145,9 +145,9 @@ const UserManagement = () => {
       // Convert roleId to integer for submission
       userData.roleId = parseInt(userData.roleId);
 
-      await updateUserMutation.mutateAsync({ 
-        id: editingUser.id, 
-        userData 
+      await updateUserMutation.mutateAsync({
+        id: editingUser.id,
+        userData
       });
       setIsEditDialogOpen(false);
       setEditingUser(null);
@@ -182,6 +182,9 @@ const UserManagement = () => {
   };
 
   const openEditDialog = (userToEdit) => {
+    const role = roles.find(r =>
+      r.title === userToEdit.roleTitle || r.functionalGroup === userToEdit.functionalGroup
+    );
     setEditingUser(userToEdit);
     setFormData({
       fullName: userToEdit.fullName || '',
@@ -189,10 +192,12 @@ const UserManagement = () => {
       phone: userToEdit.phone || '',
       location: userToEdit.location || '',
       password: '',
-      roleId: userToEdit.roleId ? userToEdit.roleId.toString() : '',
-      projectIds: userToEdit.projectIds || []
+      roleId: role ? role.id.toString() : '',
+      projectIds: (userToEdit.projectIds || []).map((id) => Number(id)), // normalize
     });
     setIsEditDialogOpen(true);
+    console.log("Form roleId:", formData.roleId);
+    console.log("Available roles:", roles);
   };
 
   const getProjectNames = (projectIds) => {
@@ -226,7 +231,9 @@ const UserManagement = () => {
 
   // Check if projects should be shown based on selected role
   const selectedRole = roles.find(role => role.id === parseInt(formData.roleId));
-  const shouldShowProjects = selectedRole && !["ADMIN", "HR"].includes(selectedRole.functionalGroup);
+  const shouldShowProjects = !["HR", "ADMIN"].includes(
+    roles.find((r) => r.id.toString() === formData.roleId)?.functionalGroup || ""
+  );
 
   const filteredUsers = users.filter(user =>
     user.fullName?.toLowerCase().includes(searchTerm.toLowerCase()) ||
@@ -541,9 +548,25 @@ const UserManagement = () => {
             </div>
             <div>
               <Label htmlFor="edit-role">Role *</Label>
-              <Select value={formData.roleId} onValueChange={(value) => setFormData({ ...formData, roleId: value, projectIds: [] })}>
+              <Select
+                value={formData.roleId}
+                onValueChange={(value) => {
+                  const role = roles.find((r) => r.id.toString() === value);
+                  const isHRorAdmin = ["HR", "ADMIN"].includes(role?.functionalGroup || "");
+
+                  setFormData({
+                    ...formData,
+                    roleId: value,
+                    projectIds: isHRorAdmin ? [] : formData.projectIds,
+                  });
+                }}
+              >
                 <SelectTrigger>
-                  <SelectValue placeholder="Select role" />
+                  <SelectValue>
+                    {roles.find((r) => r.id.toString() === formData.roleId)
+                      ? `${roles.find((r) => r.id.toString() === formData.roleId)?.title} (${roles.find((r) => r.id.toString() === formData.roleId)?.functionalGroup})`
+                      : "Select role"}
+                  </SelectValue>
                 </SelectTrigger>
                 <SelectContent>
                   {roles.map((role) => (
@@ -553,6 +576,8 @@ const UserManagement = () => {
                   ))}
                 </SelectContent>
               </Select>
+
+
             </div>
             {shouldShowProjects && (
               <div>
@@ -562,11 +587,11 @@ const UserManagement = () => {
                     <div key={project.id} className="flex items-center space-x-2">
                       <Checkbox
                         id={`edit-project-${project.id}`}
-                        checked={formData.projectIds.includes(project.id)}
+                        checked={formData.projectIds.includes(Number(project.id))}
                         onCheckedChange={(checked) => {
                           const newProjectIds = checked
-                            ? [...formData.projectIds, project.id]
-                            : formData.projectIds.filter((id) => id !== project.id);
+                            ? [...formData.projectIds, Number(project.id)]
+                            : formData.projectIds.filter((id) => id !== Number(project.id));
                           setFormData({ ...formData, projectIds: newProjectIds });
                         }}
                       />
