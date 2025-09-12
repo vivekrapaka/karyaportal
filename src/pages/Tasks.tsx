@@ -138,11 +138,11 @@ export const Tasks = () => {
   const [isLogActivityDialogOpen, setIsLogActivityDialogOpen] = useState(false);
   const [selectedTask, setSelectedTask] = useState(null);
   const [isDetailsDialogOpen, setIsDetailsDialogOpen] = useState(false);
+  const allowedRoles = ["BUSINESS_ANALYST", "DEV_MANAGER", "MANAGER", "ADMIN", "DEV_LEAD"];
+
 
   // Check if user can add tasks (exclude TEST_LEAD, TESTER, TEST_MANAGER)
-  const canAddTasks =
-    user?.functionalGroup &&
-    !["TEST_LEAD", "TESTER", "TEST_MANAGER"].includes(user.functionalGroup);
+  const canAddTasks = allowedRoles.includes(user?.functionalGroup ?? "");
 
   // Helper function to check if user can edit a task
   const canEditTask = (task: any) => {
@@ -164,47 +164,47 @@ export const Tasks = () => {
 
     // Check if user is assigned to the task based on their role and the task assignment
     const userFullName = user.fullName;
-  if (
-    user.functionalGroup === "DEVELOPER" &&
-    Array.isArray(task.assignedDeveloperNames) &&
-    task.assignedDeveloperNames.includes(userFullName)
-  ) {
-    return true;
-  }
+    if (
+      user.functionalGroup === "DEVELOPER" &&
+      Array.isArray(task.assignedDeveloperNames) &&
+      task.assignedDeveloperNames.includes(userFullName)
+    ) {
+      return true;
+    }
 
-  if (
-    ["TESTER", "TEST_LEAD"].includes(user.functionalGroup) &&
-    Array.isArray(task.assignedTesterNames) &&
-    task.assignedTesterNames.includes(userFullName)
-  ) {
-    return true;
-  }
+    if (
+      ["TESTER", "TEST_LEAD"].includes(user.functionalGroup) &&
+      Array.isArray(task.assignedTesterNames) &&
+      task.assignedTesterNames.includes(userFullName)
+    ) {
+      return true;
+    }
 
     return false;
   };
 
   // Helper function to check if task is assigned to current user
- const isTaskAssignedToCurrentUser = (task: any) => {
-  if (!user?.fullName) return false;
+  const isTaskAssignedToCurrentUser = (task: any) => {
+    if (!user?.fullName) return false;
 
-  const userFullName = user.fullName.trim();
+    const userFullName = user.fullName.trim();
 
-  const isDevAssigned =
-    user.functionalGroup === "DEVELOPER" &&
-    Array.isArray(task.assignedDeveloperNames) &&
-    task.assignedDeveloperNames.some(
-      (name: string) => name.trim() === userFullName
-    );
+    const isDevAssigned =
+      user.functionalGroup === "DEVELOPER" &&
+      Array.isArray(task.assignedDeveloperNames) &&
+      task.assignedDeveloperNames.some(
+        (name: string) => name.trim() === userFullName
+      );
 
-  const isTesterAssigned =
-    ["TESTER", "TEST_LEAD"].includes(user.functionalGroup) &&
-    Array.isArray(task.assignedTesterNames) &&
-    task.assignedTesterNames.some(
-      (name: string) => name.trim() === userFullName
-    );
+    const isTesterAssigned =
+      ["TESTER", "TEST_LEAD"].includes(user.functionalGroup) &&
+      Array.isArray(task.assignedTesterNames) &&
+      task.assignedTesterNames.some(
+        (name: string) => name.trim() === userFullName
+      );
 
-  return isDevAssigned || isTesterAssigned;
-};
+    return isDevAssigned || isTesterAssigned;
+  };
 
   // Map teammates to include functionalGroup for TaskDetailsDialog compatibility
   const teammatesForDialog = useMemo(() => {
@@ -407,9 +407,9 @@ export const Tasks = () => {
               <h3 className="text-lg font-semibold mb-2">No tasks found</h3>
               <p className="text-professional-slate-dark mb-4">
                 {searchTerm ||
-                statusFilter !== "all" ||
-                priorityFilter !== "all" ||
-                typeFilter !== "all"
+                  statusFilter !== "all" ||
+                  priorityFilter !== "all" ||
+                  typeFilter !== "all"
                   ? "Try adjusting your search criteria or filters."
                   : "Get started by creating your first task."}
               </p>
@@ -457,7 +457,7 @@ export const Tasks = () => {
                   highlightClass, // Apply highlight class here
                   canEdit && "cursor-pointer",
                   task.status === "UAT_FAILED" &&
-                    "border-professional-red/30 bg-professional-red/5"
+                  "border-professional-red/30 bg-professional-red/5"
                 )}
                 onClick={() => handleTaskClick(task)}
               >
@@ -516,7 +516,7 @@ export const Tasks = () => {
                           </p>
                           <p className="text-sm font-medium text-professional-navy whitespace-pre-line">
                             {task.assignedDeveloperNames &&
-                            task.assignedDeveloperNames.length > 0
+                              task.assignedDeveloperNames.length > 0
                               ? task.assignedDeveloperNames.join("\n")
                               : "Unassigned"}
                           </p>
@@ -532,7 +532,7 @@ export const Tasks = () => {
                           </p>
                           <p className="text-sm font-medium text-professional-navy whitespace-pre-line">
                             {task.assignedTesterNames &&
-                            task.assignedTesterNames.length > 0
+                              task.assignedTesterNames.length > 0
                               ? task.assignedTesterNames.join("\n")
                               : "Unassigned"}
                           </p>
