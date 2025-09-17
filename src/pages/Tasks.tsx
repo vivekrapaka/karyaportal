@@ -190,7 +190,7 @@ export const Tasks = () => {
     const userFullName = user.fullName.trim();
 
     const isDevAssigned =
-      user.functionalGroup === "DEVELOPER" &&
+    ["DEVELOPER", "DEV_LEAD"].includes(user.functionalGroup) &&
       Array.isArray(task.assignedDeveloperNames) &&
       task.assignedDeveloperNames.some(
         (name: string) => name.trim() === userFullName
