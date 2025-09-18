@@ -166,6 +166,7 @@ export const TaskDetailsTab = ({
     { value: "EPIC", label: "Epic" },
     { value: "STORY", label: "Story" },
     { value: "TASK", label: "Task" },
+    { value: "BUG", label: "Feature" },
     { value: "BUG", label: "Bug" },
     { value: "SUB_TASK", label: "Sub-Task" },
     { value: "ANALYSIS_TASK", label: "Analysis Task" },
