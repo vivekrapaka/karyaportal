@@ -2,8 +2,8 @@ import axios from 'axios';
 
 // Create an Axios instance
 const apiClient = axios.create({
- // baseURL: 'https://192.168.14.204:8085',
- baseURL: 'http://localhost:8085',
+  baseURL: 'https://192.168.14.204:8085',
+//  baseURL: 'http://localhost:8085',
   
   headers: {
     'Content-Type': 'application/json',
